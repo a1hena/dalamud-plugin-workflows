@@ -40,6 +40,12 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      bump:
+        description: The bump when no commit since the latest tag asks for one
+        type: choice
+        options: ["false", patch, minor, major]
+        default: "false"
 
 jobs:
   release:
@@ -48,6 +54,7 @@ jobs:
       contents: write
     with:
       plugin-name: MyPlugin
+      default-bump: ${{ inputs.bump || 'false' }}
     secrets:
       PLUGIN_SERVER_API_KEY: ${{ secrets.PLUGIN_SERVER_API_KEY }}
 ```
@@ -66,6 +73,7 @@ permissions, and the release step creates the tag and the GitHub Release.
 | `dotnet-version` | both | `10.0.x` | The .NET SDK |
 | `server-url` | release | `https://dalamud-plugins.hyuma.dev` | The server to publish to |
 | `testing` | release | `true` | Whether to put the new version on testing |
+| `default-bump` | release | `false` | The bump (`patch`, `minor` or `major`) when no commit since the latest tag asks for one. `false` releases nothing then |
 
 ## The API key
 
@@ -81,7 +89,11 @@ the plugin in the admin console once; from then on every release lands on its te
 ## Versions
 
 The version is the latest `v*` tag bumped by the commits since: `fix:` a patch, `feat:` a minor,
-`feat!:` or `BREAKING CHANGE:` a major. Commits such as `docs:`, `ci:` or `chore:` release nothing.
+`feat!:` or `BREAKING CHANGE:` a major. Commits such as `docs:`, `ci:` or `chore:` release nothing,
+unless `default-bump` is set. The `bump` input of the example above sets it, so running the
+workflow by hand with `patch` cuts a release without a new commit. A push leaves the input empty
+and falls back to `false`.
+
 The build gets `-p:Version=<version>.0`, so the csproj `<Version>` is not used for releases.
 
 ## Versioning of this repository
