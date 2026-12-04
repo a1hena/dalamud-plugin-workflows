@@ -94,7 +94,7 @@ jobs:
           echo "required fields: ok"
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.plugin-name }}
           path: ${{ steps.artifact.outputs.dir }}/*
