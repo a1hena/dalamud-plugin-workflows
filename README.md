@@ -26,7 +26,7 @@ on:
 
 jobs:
   check:
-    uses: a1hena/dalamud-plugin-workflows/.github/workflows/check.yaml@v1
+    uses: a1hena/dalamud-plugin-workflows/.github/workflows/check.yaml@v1.1.0
     with:
       plugin-name: MyPlugin
 ```
@@ -49,7 +49,7 @@ on:
 
 jobs:
   release:
-    uses: a1hena/dalamud-plugin-workflows/.github/workflows/release.yaml@v1
+    uses: a1hena/dalamud-plugin-workflows/.github/workflows/release.yaml@v1.1.0
     permissions:
       contents: write
     with:
@@ -98,5 +98,19 @@ The build gets `-p:Version=<version>.0`, so the csproj `<Version>` is not used f
 
 ## Versioning of this repository
 
-Callers pin `@v1`. Changes that keep every input working move `v1`; a change that breaks a caller
-gets `v2`.
+Every merge to `master` gets a semver tag from its conventional commits (`tag.yaml`): `fix:` a
+patch, `feat:` a minor, a breaking change a major. Tags are never moved.
+
+Callers pin the full version, such as `@v1.1.0`, and let Renovate raise it. The `github-actions`
+manager picks up a reusable workflow call and opens a pull request for each new tag. A caller with
+no other Renovate setup needs only this `renovate.json`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["github-actions"]
+}
+```
+
+The old `v1` tag stays on `v1.0.0` and no longer follows `master`.
